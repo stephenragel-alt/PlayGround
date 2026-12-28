@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#071b1c" />
+  <meta name="description" content="Explore a living, playable island inspired by Sri Lanka." />
+  <title>SRI LANKA — Island Stories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.169.0/build/three.module.js"}}</script>
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+  <div id="game" aria-label="Sri Lanka Island Stories game">
+    <canvas id="world"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">SL</span><span>ISLAND<br><b>STORIES</b></span></div>
+      <div class="location"><span class="live-dot"></span><div><small>NOW EXPLORING</small><strong id="location-name">COLOMBO · FORT</strong></div></div>
+      <div class="top-actions"><span class="clock" id="clock">08:42 AM</span><button class="icon-btn" id="audio-btn" title="Toggle sound">♫</button><button class="icon-btn" id="pause-btn" title="Pause">Ⅱ</button></div>
+    </header>
+    <section class="mission-card" id="mission-card">
+      <div class="mission-kicker"><span class="eyebrow-dot"></span> ISLAND THREADS <span id="mission-index">01 / 06</span></div>
+      <h2 id="mission-title">A CITY WAKES</h2>
+      <p id="mission-copy">Find the old lighthouse by the water.</p>
+      <div class="mission-progress"><i id="mission-progress"></i></div>
+      <div class="mission-foot"><span id="mission-distance">2.4 KM</span><span class="reward">＋ LKR 2,500</span></div>
+    </section>
+    <div class="right-rail">
+      <button class="rail-btn active" data-panel="map-panel" title="Map"><span>⌖</span><small>MAP</small></button>
+      <button class="rail-btn" data-panel="journal-panel" title="Journal"><span>▤</span><small>JOURNAL</small></button>
+      <button class="rail-btn" data-panel="travel-panel" title="Travel"><span>↗</span><small>TRAVEL</small></button>
+    </div>
+    <aside id="map-panel" class="side-panel map-panel hidden">
+      <div class="panel-head"><div><small>WAYFINDER / 01</small><h3>Island map</h3></div><button class="close-panel">×</button></div>
+      <canvas id="map-canvas" width="360" height="470"></canvas>
+      <div class="map-legend"><span><i class="legend-player"></i> YOU</span><span><i class="legend-route"></i> ROUTE</span><span><i class="legend-city"></i> PLACES</span></div>
+      <label class="search-label" for="destination-search">FIND A PLACE</label>
+      <div class="search-wrap"><span>⌕</span><input id="destination-search" placeholder="City or landmark…" autocomplete="off"></div>
+      <div id="search-results" class="search-results"></div>
+    </aside>
+    <aside id="journal-panel" class="side-panel hidden">
+      <div class="panel-head"><div><small>FIELD NOTES / 02</small><h3>Journal</h3></div><button class="close-panel">×</button></div>
+      <p class="panel-intro">Little moments make the longest journeys.</p>
+      <div id="mission-list" class="mission-list"></div>
+      <div class="journal-stats"><div><small>WALLET</small><b id="wallet">LKR 18,500</b></div><div><small>PLACES FOUND</small><b id="places-found">01 / 10</b></div></div>
+    </aside>
+    <aside id="travel-panel" class="side-panel hidden">
+      <div class="panel-head"><div><small>ON THE MOVE / 03</small><h3>Get around</h3></div><button class="close-panel">×</button></div>
+      <p class="panel-intro">The island is yours to discover. Choose a ride.</p>
+      <div class="ride-card selected" data-ride="walk"><div class="ride-icon">◉</div><div><b>On foot</b><small>Slow down, look around</small></div><span>FREE</span></div>
+      <div class="ride-card" data-ride="tuk"><div class="ride-icon tuk-icon">⌁</div><div><b>Three-wheeler</b><small>Local streets · nimble</small></div><span>LKR 350</span></div>
+      <div class="ride-card" data-ride="car"><div class="ride-icon car-icon">▰</div><div><b>Island cruiser</b><small>Coastal roads · 4 seats</small></div><span>LKR 1,200</span></div>
+      <div class="travel-note">Press <kbd>E</kbd> near a vehicle to hop in or out.</div>
+    </aside>
+    <div class="minimap-hint"><span>⌖</span> <b id="gps-label">FORT LIGHTHOUSE</b><i id="gps-distance">2.4 km</i></div>
+    <footer class="hud-bottom">
+      <div class="character-chip"><div class="avatar">A</div><div><small>YOUR TRAVELLER</small><b>AMAYA PERERA</b></div><span class="status-pill">ON FOOT</span></div>
+      <div class="controls-hint"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE</span><span><kbd>SHIFT</kbd> SPRINT</span><span><kbd>M</kbd> MAP</span><span><kbd>E</kbd> INTERACT</span></div>
+      <div class="weather-chip"><span id="weather-icon">☀</span><div><small id="weather-label">TROPICAL MORNING</small><b id="temperature">28° C</b></div></div>
+    </footer>
+    <div id="toast" class="toast"></div>
+    <div id="interact-prompt" class="interact-prompt hidden"><kbd>E</kbd><span>EXPLORE</span></div>
+    <div id="modal" class="modal hidden">
+      <div class="modal-card" id="modal-content"></div>
+    </div>
+    <div id="start-screen" class="start-screen">
+      <div class="start-backdrop"></div>
+      <div class="start-top"><div class="brand brand-large"><span class="brand-mark">SL</span><span>ISLAND<br><b>STORIES</b></span></div><span class="edition">A PLAYABLE ISLAND JOURNEY<br><b>SRI LANKA · 2025</b></span></div>
+      <div class="start-copy"><span class="overline"><i></i> A PLACE OF MANY STORIES</span><h1>One island.<br><em>A thousand</em><br>ways to wander.</h1><p>From the busy lanes of Fort to the quiet blue of the southern coast. Take the long way. Meet the island at your own pace.</p><button id="start-btn" class="primary-btn">STEP INTO THE ISLAND <span>↗</span></button><div class="start-meta"><span>⌁ &nbsp; THIRD-PERSON ADVENTURE</span><span>01 — 06 &nbsp; CHAPTERS</span></div></div>
+      <div class="start-bottom"><span>COLOMBO, SRI LANKA</span><span>06°56′ N &nbsp; 79°50′ E</span><span>LOCAL TIME &nbsp; 08:42</span></div>
+    </div>
+  </div>
+</body>
+</html>
