@@ -266,6 +266,27 @@ function drawMap(){
 makeWorld();makePlayer();camera.position.set(placePos['Colombo · Fort'].x-8,7,placePos['Colombo · Fort'].z+9);camera.lookAt(placePos['Colombo · Fort']);updateMission();drawMap();
 
 window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyM')togglePanel('map-panel');if(e.code==='KeyE')interact();if(e.code==='Escape')togglePause()});window.addEventListener('keyup',e=>keys[e.code]=false);
+
+// Mobile game controls: a real touch joystick plus touch-sized action buttons.
+const joystick=$('#joystick'), joystickKnob=$('#joystick-knob');
+const touchMove={x:0,z:0,active:false};
+function updateJoystick(e){
+  const rect=joystick.getBoundingClientRect();
+  const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+  let dx=e.clientX-cx,dy=e.clientY-cy;
+  const max=rect.width*.34,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}
+  joystickKnob.style.transform=`translate(${dx}px,${dy}px)`;
+  touchMove.x=dx/max;touchMove.z=dy/max;
+}
+joystick?.addEventListener('pointerdown',e=>{touchMove.active=true;joystick.setPointerCapture(e.pointerId);updateJoystick(e)});
+joystick?.addEventListener('pointermove',e=>{if(touchMove.active)updateJoystick(e)});
+function resetJoystick(){touchMove.active=false;touchMove.x=0;touchMove.z=0;joystickKnob.style.transform='translate(0,0)'}
+joystick?.addEventListener('pointerup',resetJoystick);joystick?.addEventListener('pointercancel',resetJoystick);
+$('#mobile-interact')?.addEventListener('pointerdown',e=>{e.preventDefault();interact()});
+$('#mobile-map')?.addEventListener('pointerdown',e=>{e.preventDefault();togglePanel('map-panel')});
+$('#mobile-sprint')?.addEventListener('pointerdown',e=>{e.preventDefault();keys.ShiftLeft=true});
+$('#mobile-sprint')?.addEventListener('pointerup',()=>{keys.ShiftLeft=false});
+$('#mobile-sprint')?.addEventListener('pointercancel',()=>{keys.ShiftLeft=false});
 function interact(){
   if(driving&&vehicle){vehicle.userData.occupied=false;driving=false;vehicle=null;setRide('walk');showToast('Returned to the streets');return}
 
@@ -296,7 +317,7 @@ $('#destination-search').addEventListener('input',e=>{const q=e.target.value.toL
 camera.lookAt(player.position);
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);worldTime+=dt*.008;
   if(started&&!paused){
-    let dx=(keys.KeyD?1:0)-(keys.KeyA?1:0),dz=(keys.KeyW?-1:0)+(keys.KeyS?1:0);const len=Math.hypot(dx,dz);if(len){dx/=len;dz/=len;const sprint=keys.ShiftLeft||keys.ShiftRight;const step=(driving?(sprint?2.1:1.25):(sprint?.9:.48))*dt;if(driving&&vehicle){vehicle.position.x+=dx*step;vehicle.position.z+=dz*step;vehicle.position.y=groundY(vehicle.position.x,vehicle.position.z);vehicle.rotation.y=Math.atan2(dx,dz);playerYaw=vehicle.rotation.y;player.position.copy(vehicle.position)}else{player.position.x+=dx*step;player.position.z+=dz*step;player.position.y=groundY(player.position.x,player.position.z);player.rotation.y=Math.atan2(dx,dz);playerYaw=player.rotation.y;player.children.forEach(c=>{if(c.geometry?.type==='CylinderGeometry')c.rotation.z=Math.sin(performance.now*.012)*.02})}}
+    let dx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+touchMove.x,dz=(keys.KeyW?-1:0)+(keys.KeyS?1:0)+touchMove.z;const len=Math.hypot(dx,dz);if(len){dx/=len;dz/=len;const sprint=keys.ShiftLeft||keys.ShiftRight;const step=(driving?(sprint?2.1:1.25):(sprint?.9:.48))*dt;if(driving&&vehicle){vehicle.position.x+=dx*step;vehicle.position.z+=dz*step;vehicle.position.y=groundY(vehicle.position.x,vehicle.position.z);vehicle.rotation.y=Math.atan2(dx,dz);playerYaw=vehicle.rotation.y;player.position.copy(vehicle.position)}else{player.position.x+=dx*step;player.position.z+=dz*step;player.position.y=groundY(player.position.x,player.position.z);player.rotation.y=Math.atan2(dx,dz);playerYaw=player.rotation.y;player.children.forEach(c=>{if(c.geometry?.type==='CylinderGeometry')c.rotation.z=Math.sin(performance.now*.012)*.02})}}
   }
   npcs.forEach((n,i)=>{if(n.userData){n.position.x=n.userData.baseX+Math.sin(worldTime*3+n.userData.phase)*.12;n.position.z=n.userData.baseZ+Math.cos(worldTime*2+n.userData.phase)*.10;n.position.y=groundY(n.position.x,n.position.z)}});
   vehicles.forEach((v,i)=>{if(!v.userData.occupied){v.position.x=v.userData.baseX+Math.sin(worldTime*.5+i)*.035;v.rotation.y=Math.sin(worldTime*.25+i)*.25}});
